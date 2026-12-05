@@ -635,7 +635,7 @@ function M.system(score, sys, ctx)
                 aboveItems[#aboveItems + 1] = { kind = "text", text = ev.text, x = ex, size = TEMPO_SIZE, font = "bold", level = 2,
                     tempo = true }
             elseif ev.kind == "text" then
-                local item = { kind = "text", text = ev.text, x = ex, size = TEXT_SIZE * 0.9, font = "italic" }
+                local item = { kind = "text", text = (ev.text or ""):gsub("%s*\n%s*", " "), x = ex, size = TEXT_SIZE * 0.9, font = "italic" }
                 if ev.placement == "below" then belowItems[#belowItems + 1] = item
                 else item.level = 1; aboveItems[#aboveItems + 1] = item end
             elseif ev.kind == "fermata" then
@@ -645,7 +645,8 @@ function M.system(score, sys, ctx)
             end
         end
         for _, mk in ipairs(m.marker) do
-            local t = mk.text or ""
+            -- a mark written on two lines ("To\nCoda") would run into the chords
+            local t = (mk.text or ""):gsub("%s*\n%s*", " ")
             if t:match("^To") or (mk.type or ""):lower():find("tocoda") then
                 aboveItems[#aboveItems + 1] = { kind = "text", text = t, x = bx, align = "right", size = TEXT_SIZE, font = "italic", level = 1 }
             elseif (mk.type or ""):lower() == "fine" or (mk.label or "") == "fine" then
@@ -655,7 +656,7 @@ function M.system(score, sys, ctx)
             end
         end
         if m.jump then
-            aboveItems[#aboveItems + 1] = { kind = "text", text = m.jump.text, x = bx, align = "right", size = TEXT_SIZE, font = "italic", level = 1 }
+            aboveItems[#aboveItems + 1] = { kind = "text", text = (m.jump.text or ""):gsub("%s*\n%s*", " "), x = bx, align = "right", size = TEXT_SIZE, font = "italic", level = 1 }
         end
         for _, v in ipairs(m.voltas) do
             local lastIdx = m.index + (v.measures or 1) - 1

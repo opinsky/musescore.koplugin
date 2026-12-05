@@ -13,7 +13,7 @@ Each entry is a Lua chunk returning { meta = {...}, result = { pages, toc } }.
 local M = {}
 
 -- Bump when layout or drawing changes, so old cached pages are not reused.
-M.VERSION = 13
+M.VERSION = 14
 M.MAX_FILES = 2000
 
 local KEY_FIELDS = { "mode", "transposition", "concertKey", "chordsConcert", "clef", "octave", "chordStyle" }

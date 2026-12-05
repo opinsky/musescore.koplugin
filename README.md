@@ -2,6 +2,13 @@
 
 A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves them for the e-reader screen. Built for single-instrument lead sheets with chord symbols (choro and similar), tested on a Kindle Scribe.
 
+<p align="center">
+  <img src="docs/escorregando-portrait.png" width="45%" alt="Escorregando (Ernesto Nazareth) for B♭ clarinet, fitted on one portrait page">
+  <img src="docs/escorregando-landscape.png" width="52%" alt="The same score in landscape">
+</p>
+
+*Escorregando* (Ernesto Nazareth, public domain) for B♭ instruments, fitted on one page of a Kindle Scribe in portrait and landscape: chord symbols, sections (A, B, ponte, C), repeats, voltas, D.S. al Coda and the coda after a gap, as laid out by the plugin.
+
 ## Install
 
 With KOReader's SSH server enabled on the device and an SSH key installed, copy the settings file and fill in your device's address and your scores folder:
