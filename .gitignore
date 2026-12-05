@@ -1,0 +1,6 @@
+.DS_Store
+/out/
+# personal deploy settings
+tools/deploy.conf
+# test scores and PDFs (third-party/copyrighted music, kept local)
+/samples/

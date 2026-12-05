@@ -1,0 +1,8 @@
+# Copy to tools/deploy.conf (ignored by git) and fill in. Environment variables
+# with the same names override these.
+KINDLE_HOST=192.0.2.10                 # your device's IP address (KOReader: Network > SSH server)
+#KINDLE_PORT=2222
+#KINDLE_USER=root
+#KINDLE_KOREADER=/mnt/us/koreader
+#KINDLE_SCORES=/mnt/us/documents/MuseScore
+#SCORES_DIR="$HOME/Music/Scores"       # local folder of .mscz files

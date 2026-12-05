@@ -1,0 +1,98 @@
+# kor-mscz: MuseScore reader for KOReader
+
+A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves them for the e-reader screen. Built for single-instrument lead sheets with chord symbols (choro and similar), tested on a Kindle Scribe.
+
+## Install
+
+With KOReader's SSH server enabled on the device and an SSH key installed, copy the settings file and fill in your device's address and your scores folder:
+
+```sh
+cp tools/deploy.conf.example tools/deploy.conf   # not tracked by git
+tools/deploy_kindle.sh                 # plugin + every .mscz in $SCORES_DIR
+tools/deploy_kindle.sh --plugin-only   # plugin only
+tools/deploy_kindle.sh ~/other/folder  # plugin + scores from another folder
+```
+
+The plugin goes to `/mnt/us/koreader/plugins/mscz.koplugin` (mirrored), scores to `/mnt/us/documents/MuseScore/` (added, never deleted; hidden folders such as `.mscbackup` are skipped). `KINDLE_HOST`, `KINDLE_PORT`, `KINDLE_USER`, `KINDLE_KOREADER`, `KINDLE_SCORES` and `SCORES_DIR` can be set in `tools/deploy.conf` or the environment. Needs `rclone`. A dry run is shown first. Restart KOReader afterwards.
+
+Without SSH: copy `mscz.koplugin` into `koreader/plugins/` and the scores anywhere on the device, then restart KOReader.
+
+## Title and composer
+
+KOReader shows the title and composer written in the score (title frame, or the score properties), not the file name: in book info, history, the reader's title bar, and the file browser in a cover/detailed display mode. When the file name is the title plus extra words, those words are added so variants stay apart: `Flor do Abacate contra.mscz` → "Flor do Abacate (contra)". Composer text is split into authors at line breaks, "e", "&" and commas; lines in parentheses or with a colon (arrangement credits) stay attached to the composer.
+
+## Quick panel on the page
+
+**Long-press anywhere on the score**, or tap the transposition label ("B♭ instruments - Concert key: …") at the top left, to open a panel over the page with:
+
+- Concert · B♭ · E♭ · Key… (key change)
+- Chords transposed · Chords in concert
+- 1 page · 2 pages · Sections
+- Staff… (clef and octave)
+- Landscape/Portrait
+- When the score spans more than one page, a button per section (A, B, C…) to jump there
+
+The current choices are ticked. Other taps still turn pages and open the menus as usual.
+
+## Options (top menu → Typeset tab → **Score**)
+
+| Option | Choices |
+|---|---|
+| Switch to landscape / portrait | Rotates the screen; the score is laid out again (turning the Scribe also works when KOReader's accelerometer rotation is on) |
+| Layout | Fit on one page · Fit on two pages (split at a section where possible) · One section per page |
+| Transposition | Concert · B♭ · E♭ |
+| Key change | The concert key to play the piece in (D♭ … F♯, each shown with its relative minor), or the original key. Your instrument's transposition is added: Abelardo, in F concert (G for B♭), moved to C reads in C at concert pitch and in D for B♭. The piece moves by the shorter way (at most a tritone); use Staff → octave if it lands too low or high. Not saved by "Use these settings for new scores" |
+| Keep chords in concert pitch | Notes for your instrument, chord symbols at concert pitch for guitar/cavaquinho/piano |
+| Staff | Automatic · Treble · Treble 8vb · Bass · Alto (viola) · Tenor · Soprano, plus octave up/down |
+| Use these settings for new scores | Saves the current choices as defaults |
+| Prepare all views | Lays out this score in advance for both orientations, all three layout modes, concert/B♭/E♭ and both chord options (30 views) |
+| Clear cached layouts | Deletes every cached layout |
+
+Each score remembers its own settings (in KOReader's sidecar file). Rotating the device lays the score out again for the new orientation.
+
+**Caching:** every layout is saved in `koreader/cache/mscz-layouts/`, one file per combination of score, screen orientation, layout mode, transposition, chord option, clef and octave, so no combination replaces another. Reopening a score or switching back to a view you have used loads it without parsing or laying out the score again. Editing the `.mscz` file invalidates its entries; the oldest entries are removed past 2000 files (about 70 KB each). When changing layout or drawing code, bump `VERSION` in `msczlib/cache.lua`.
+
+**Sections:** rehearsal marks (A, B, C…) become the table of contents, so the TOC and next/previous-chapter gestures jump between sections. In the fit modes lines are balanced over the whole score, so a section can start mid-line as in MuseScore, and the page is filled: every line, the last included, reaches the right edge and the lines spread down to the bottom (except for a short piece already at the largest music size); "One section per page" starts each section on its own page. The form worked out from the repeats, voltas, D.S./D.C. and codas (e.g. `A A B B A C C A`) is in the book description.
+
+**Page:** small margins and a one-line header: on the left the transposition and the concert key ("B♭ instruments - Concert key: D minor", plus "Chords in concert" when set; "Concert pitch - Key: D minor" at concert pitch), the title in the middle, composers on the right. Major or relative minor is worked out from part A (the measures before the second rehearsal mark): tonic chords and their quality, dominant sevenths, the first and last chords, and the last melody note. A horizontal frame before a coda in the score (or a jump to a coda without one) leaves a gap in the staff, which restarts with clef and key signature.
+
+Chord symbols are shown as the arranger wrote them; only the root and bass are transposed.
+
+## Desktop tools (need `luajit`; previews need Python with Pillow)
+
+```sh
+luajit tools/inspect.lua score.mscz                    # model, sections, play order, first bars
+luajit tools/render.lua score.mscz /tmp/p.json mode=fit2 transposition=Eb chordsConcert=1
+python3 tools/render.py /tmp/p.json /tmp/score                  # -> /tmp/score-1.png ...
+luajit tools/raster_test.lua score.mscz /tmp/p.pgm      # device renderer with a mock Blitbuffer
+luajit tools/render.lua score.mscz /tmp/p.json cache=/tmp/msczcache   # through the layout cache
+```
+
+`render.lua` options: `width`, `height` (pixels, default Kindle Scribe 1860×2480), `mode`, `transposition`, `semitones`, `chordsConcert`, `clef`, `octave`.
+
+## Layout of the code
+
+| File | Role |
+|---|---|
+| `main.lua` | Plugin: registers the document provider, Score menu, re-layout on rotation |
+| `msczdocument.lua` | KOReader `Document` for scores: page size = screen, TOC, rendering into tiles |
+| `msczlib/xml.lua` | Small XML parser |
+| `msczlib/mscz.lua` | Reads the zip (libarchive on device, `unzip` on desktop) |
+| `msczlib/score.lua` | Score model from `.mscx` |
+| `msczlib/transpose.lua`, `pitch.lua` | Transposition on the line of fifths |
+| `msczlib/roadmap.lua` | Sections, play order, form |
+| `msczlib/engrave.lua` | Staff positions, accidentals, stems, beam groups |
+| `msczlib/layout.lua` | Spacing, line breaking, fitting to 1/2 pages or one page per section |
+| `msczlib/draw.lua` | Drawing operations (staff, notes, beams, ties, chord symbols, marks) |
+| `msczlib/bbcanvas.lua` | Draws operations into a KOReader Blitbuffer |
+| `msczlib/cache.lua` | Disk cache of layouts, keyed by every setting and the screen size |
+| `msczlib/chords.lua` | Chord symbol parser and normalizer (not used by default) |
+| `msczlib/smufl.lua`, `metrics.lua` | Generated by `tools/gen_smufl.py` and `tools/gen_metrics.py` |
+
+## Fonts
+
+Leland (music) and Edwin (text) by MuseScore BVBA, SIL Open Font License 1.1; licence texts are in `mscz.koplugin/fonts/`.
+
+## License
+
+AGPL-3.0 (see `LICENSE`), like KOReader. The bundled fonts keep their own licence (SIL Open Font License 1.1, see above).
