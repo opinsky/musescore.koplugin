@@ -11,6 +11,22 @@ A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves the
 
 ## Install
 
+### From a plugin store (AppStore or Storefront)
+
+If you have [AppStore](https://github.com/omer-faruq/appstore.koplugin) or [Storefront](https://github.com/ultimatejimmy/storefront.koplugin) installed in KOReader (see their READMEs for setup):
+
+1. Open the store and go to its plugin list.
+2. Search for **mscz** or **MuseScore** and pick *kor-mscz* (MuseScore reader).
+3. Choose **Install**, then restart KOReader.
+
+Updates show up in the store when a new release is published here.
+
+### From a release
+
+Download `mscz.koplugin.zip` from the [latest release](https://github.com/opinsky/kor-mscz/releases/latest), unzip it, and copy the `mscz.koplugin` folder into `koreader/plugins/` on the device. Put your scores anywhere on the device, then restart KOReader.
+
+### Over SSH (for development)
+
 With KOReader's SSH server enabled on the device and an SSH key installed, copy the settings file and fill in your device's address and your scores folder:
 
 ```sh
@@ -21,8 +37,6 @@ tools/deploy_kindle.sh ~/other/folder  # plugin + scores from another folder
 ```
 
 The plugin goes to `/mnt/us/koreader/plugins/mscz.koplugin` (mirrored), scores to `/mnt/us/documents/MuseScore/` (added, never deleted; hidden folders such as `.mscbackup` are skipped). `KINDLE_HOST`, `KINDLE_PORT`, `KINDLE_USER`, `KINDLE_KOREADER`, `KINDLE_SCORES` and `SCORES_DIR` can be set in `tools/deploy.conf` or the environment. Needs `rclone`. A dry run is shown first. Restart KOReader afterwards.
-
-Without SSH: copy `mscz.koplugin` into `koreader/plugins/` and the scores anywhere on the device, then restart KOReader.
 
 ## Title and composer
 
