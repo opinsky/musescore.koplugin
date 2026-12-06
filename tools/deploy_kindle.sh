@@ -20,11 +20,11 @@
 #   KINDLE_SCORES    folder for scores on the device (default /mnt/us/documents/MuseScore)
 #   SCORES_DIR       local folder of .mscz files (no default)
 #
-# The plugin folder is mirrored to $KINDLE_KOREADER/plugins/mscz.koplugin (stale
+# The plugin folder is mirrored to $KINDLE_KOREADER/plugins/musescore.koplugin (stale
 # files there are removed). Restart KOReader afterwards to load the new version.
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
-plugin_dir="$script_dir/../mscz.koplugin"
+plugin_dir="$script_dir/../musescore.koplugin"
 # Local settings; variables already set in the environment win
 if [ -f "$script_dir/deploy.conf" ]; then
     env_before=$(export -p)
@@ -95,7 +95,7 @@ if ! port_open; then
 fi
 $ssh_cmd true || { echo "Error: passwordless SSH login as $kindle_user@$kindle_host failed." >&2; exit 1; }
 
-plugin_dest=":sftp:$kindle_koreader/plugins/mscz.koplugin"
+plugin_dest=":sftp:$kindle_koreader/plugins/musescore.koplugin"
 echo "Dry run:"
 rclone sync "$plugin_dir" "$plugin_dest" "${rclone_opts[@]}" --dry-run 2>&1 | grep -E 'Skipped' | sed -E 's/^.*NOTICE: (.*): Skipped (copy|delete).*$/  \2 plugin: \1/'
 if [ -n "$scores_dir" ]; then
@@ -108,8 +108,10 @@ if [ "$assume_yes" -ne 1 ]; then
     [[ "$answer" =~ ^[Yy]$ ]] || { echo "Aborted."; exit 0; }
 fi
 
-echo "Installing plugin to $kindle_koreader/plugins/mscz.koplugin ..."
+echo "Installing plugin to $kindle_koreader/plugins/musescore.koplugin ..."
 rclone sync "$plugin_dir" "$plugin_dest" "${rclone_opts[@]}" -P || exit 1
+# The plugin folder was called mscz.koplugin before 1.0.1; remove that copy
+$ssh_cmd "rm -rf '$kindle_koreader/plugins/mscz.koplugin'"
 if [ -n "$scores_dir" ]; then
     echo "Copying scores to $kindle_scores ..."
     rclone copy "$scores_dir" ":sftp:$kindle_scores" "${rclone_opts[@]}" "${score_filters[@]}" -P || exit 1

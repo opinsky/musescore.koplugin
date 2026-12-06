@@ -4,13 +4,13 @@ Usage: render.py ops.json out_prefix   -> out_prefix-1.png, out_prefix-2.png ...
 import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 here = os.path.dirname(os.path.abspath(__file__))
-fonts = os.path.join(here, '..', 'mscz.koplugin', 'fonts')
+fonts = os.path.join(here, '..', 'musescore.koplugin', 'fonts')
 sys.path = [p for p in sys.path if p not in ('', '.')]
 data = json.load(open(sys.argv[1]))
 prefix = sys.argv[2]
 sys.path.insert(0, here)
 smufl = {}
-for line in open(os.path.join(here, '..', 'mscz.koplugin', 'msczlib', 'smufl.lua')):
+for line in open(os.path.join(here, '..', 'musescore.koplugin', 'msczlib', 'smufl.lua')):
     line = line.strip()
     if '= { cp = 0x' in line:
         name = line.split('=')[0].strip()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates mscz.koplugin/msczlib/smufl.lua: codepoints, bounding boxes and anchors
+"""Generates musescore.koplugin/msczlib/smufl.lua: codepoints, bounding boxes and anchors
 (in staff spaces, y up) for the SMuFL glyphs the renderer uses, from Leland's
 metadata (tools/leland_metadata.json)."""
 import json, os, sys
@@ -45,5 +45,5 @@ for name, cp in sorted(GLYPHS.items()):
         line += f', anchors = {{ {parts} }}'
     out.append(line + ' },')
 out += ['    },', '}', 'return M', '']
-open(os.path.join(here, '..', 'mscz.koplugin', 'msczlib', 'smufl.lua'), 'w').write('\n'.join(out))
+open(os.path.join(here, '..', 'musescore.koplugin', 'msczlib', 'smufl.lua'), 'w').write('\n'.join(out))
 print('ok', len(GLYPHS))

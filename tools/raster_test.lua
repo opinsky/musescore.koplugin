@@ -3,7 +3,7 @@
 -- FreeType: rects and anti-aliased polygons are real, glyphs are drawn as boxes.
 -- Usage: luajit tools/raster_test.lua file.mscz out.pgm [zoom] [key=value ...]
 local root = arg[0]:match("^(.*)/tools/[^/]+$") or "."
-package.path = root .. "/mscz.koplugin/?.lua;" .. package.path
+package.path = root .. "/musescore.koplugin/?.lua;" .. package.path
 local ffi = require("ffi")
 
 local Color8 = {}
@@ -36,7 +36,7 @@ end }
 
 local Engine = require("msczlib/engine")
 local Canvas = require("msczlib/bbcanvas")
-Canvas.setFontDir(root .. "/mscz.koplugin/fonts")
+Canvas.setFontDir(root .. "/musescore.koplugin/fonts")
 local opts = { width = 1860, height = 2480 }
 local zoom = tonumber(arg[3]) or 1
 for i = 4, #arg do

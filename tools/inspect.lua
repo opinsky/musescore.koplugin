@@ -2,7 +2,7 @@
 -- Desktop tool: print what the plugin understands of a score.
 -- Usage: luajit tools/inspect.lua file.mscz [notes=file|concert|Bb|Eb...] [chords=follow|concert] [shift=N]
 local root = arg[0]:match("^(.*)/tools/[^/]+$") or "."
-package.path = root .. "/mscz.koplugin/?.lua;" .. package.path
+package.path = root .. "/musescore.koplugin/?.lua;" .. package.path
 
 local Mscz = require("msczlib/mscz")
 local Transpose = require("msczlib/transpose")

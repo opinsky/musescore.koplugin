@@ -3,7 +3,7 @@
 -- Usage: luajit tools/render.lua file.mscz out.json [width=1860] [height=2480] [mode=fit1|fit2|sections]
 --        [transposition=concert|Bb|Eb] [concertKey=fifths] [chords=follow|concert] [clef=G|F|C3...] [octave=N]
 local root = arg[0]:match("^(.*)/tools/[^/]+$") or "."
-package.path = root .. "/mscz.koplugin/?.lua;" .. package.path
+package.path = root .. "/musescore.koplugin/?.lua;" .. package.path
 local Engine = require("msczlib/engine")
 
 local path, out = assert(arg[1]), assert(arg[2])

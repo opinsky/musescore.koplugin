@@ -23,7 +23,7 @@ Updates show up in the store when a new release is published here.
 
 ### From a release
 
-Download `mscz.koplugin.zip` from the [latest release](https://github.com/opinsky/musescore.koplugin/releases/latest), unzip it, and copy the `mscz.koplugin` folder into `koreader/plugins/` on the device. Put your scores anywhere on the device, then restart KOReader.
+Download `musescore.koplugin.zip` from the [latest release](https://github.com/opinsky/musescore.koplugin/releases/latest), unzip it, and copy the `musescore.koplugin` folder into `koreader/plugins/` on the device. Put your scores anywhere on the device, then restart KOReader.
 
 ### Over SSH (for development)
 
@@ -36,7 +36,7 @@ tools/deploy_kindle.sh --plugin-only   # plugin only
 tools/deploy_kindle.sh ~/other/folder  # plugin + scores from another folder
 ```
 
-The plugin goes to `/mnt/us/koreader/plugins/mscz.koplugin` (mirrored), scores to `/mnt/us/documents/MuseScore/` (added, never deleted; hidden folders such as `.mscbackup` are skipped). `KINDLE_HOST`, `KINDLE_PORT`, `KINDLE_USER`, `KINDLE_KOREADER`, `KINDLE_SCORES` and `SCORES_DIR` can be set in `tools/deploy.conf` or the environment. Needs `rclone`. A dry run is shown first. Restart KOReader afterwards.
+The plugin goes to `/mnt/us/koreader/plugins/musescore.koplugin` (mirrored), scores to `/mnt/us/documents/MuseScore/` (added, never deleted; hidden folders such as `.mscbackup` are skipped). `KINDLE_HOST`, `KINDLE_PORT`, `KINDLE_USER`, `KINDLE_KOREADER`, `KINDLE_SCORES` and `SCORES_DIR` can be set in `tools/deploy.conf` or the environment. Needs `rclone`. A dry run is shown first. Restart KOReader afterwards.
 
 ## Title and composer
 
@@ -112,7 +112,7 @@ luajit tools/render.lua score.mscz /tmp/p.json cache=/tmp/msczcache   # through 
 
 ## Fonts
 
-Leland (music) and Edwin (text) by MuseScore BVBA, SIL Open Font License 1.1; licence texts are in `mscz.koplugin/fonts/`.
+Leland (music) and Edwin (text) by MuseScore BVBA, SIL Open Font License 1.1; licence texts are in `musescore.koplugin/fonts/`.
 
 ## License
 
