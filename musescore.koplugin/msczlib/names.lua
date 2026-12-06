@@ -5,8 +5,9 @@ title:   the score's own title. When the file name is that title plus extra word
          ("Flor do Abacate contra", "Atlantico JB"), the extra words are added in
          parentheses so variants of one tune stay distinguishable:
          "Flor do Abacate (contra)", "Atlântico (JB)".
-authors: composer lines; KOReader treats each line as one author, so a line in
-         parentheses ("(as played by Jacob do Bandolim)") is joined to the line before.
+authors: composer names, one per line (KOReader treats each line as one author).
+         Credit lines, in parentheses ("(as played by Jacob do Bandolim)") or with
+         a colon ("Transcrição e Edição: ..."), are left out: they are not authors.
 ]]
 
 local M = {}
@@ -57,22 +58,18 @@ function M.displayTitle(title, fileName, titleFromFile)
 end
 
 --- Composer text -> authors, one per line (KOReader lists each line as an author).
--- Lines in parentheses or with a colon ("Transcrição e Edição: ...") are credits and
--- stay attached to the name before them; names joined by "e", "&" or commas are
--- split into separate authors.
+-- Lines in parentheses or with a colon ("Transcrição e Edição: ...") are credits,
+-- not authors, and are left out; names joined by "e", "&" or commas are split into
+-- separate authors.
 function M.authors(composer, plain)
     if not composer or composer == "" then return nil end
     local text = composer:gsub("\r", "")
-    local names, credit = {}, {}
+    local names = {}
     local joined = {}
     for line in text:gmatch("[^\n]+") do
         line = line:gsub("^%s+", ""):gsub("%s+$", "")
-        if line ~= "" then
-            if line:match("^%(") or line:find(":") then
-                credit[#credit + 1] = line:match("^%((.*)%)$") or line
-            else
-                joined[#joined + 1] = line
-            end
+        if line ~= "" and not (line:match("^%(") or line:find(":")) then
+            joined[#joined + 1] = line
         end
     end
     local all = table.concat(joined, " ")
@@ -83,13 +80,10 @@ function M.authors(composer, plain)
     end
     if #names == 0 then return nil end
     if plain then return table.concat(names, ", ") end
-    if #credit > 0 then
-        names[#names] = names[#names] .. " (" .. table.concat(credit, "; ") .. ")"
-    end
     return table.concat(names, "\n")
 end
 
---- Composer names on one line, without arrangement credits (for the page header).
+--- Composer names on one line (for the page header).
 function M.composerLine(composer)
     return M.authors(composer, true)
 end

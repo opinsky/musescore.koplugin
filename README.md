@@ -40,7 +40,7 @@ The plugin goes to `/mnt/us/koreader/plugins/musescore.koplugin` (mirrored), sco
 
 ## Title and composer
 
-KOReader shows the title and composer written in the score (title frame, or the score properties), not the file name: in book info, history, the reader's title bar, and the file browser in a cover/detailed display mode. When the file name is the title plus extra words, those words are added so variants stay apart: `Flor do Abacate contra.mscz` → "Flor do Abacate (contra)". Composer text is split into authors at line breaks, "e", "&" and commas; lines in parentheses or with a colon (arrangement credits) stay attached to the composer.
+KOReader shows the title and composer written in the score (title frame, or the score properties), not the file name: in book info, history, the reader's title bar, and the file browser in a cover/detailed display mode. When the file name is the title plus extra words, those words are added so variants stay apart: `Flor do Abacate contra.mscz` → "Flor do Abacate (contra)". Composer text is split into authors at line breaks, "e", "&" and commas; lines in parentheses or with a colon (arrangement credits such as "(versão: Jacob)") are not authors and are left out, as they are from the page header.
 
 ## Quick panel on the page
 
