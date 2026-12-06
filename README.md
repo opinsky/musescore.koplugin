@@ -1,4 +1,4 @@
-# kor-mscz: MuseScore reader for KOReader
+# musescore.koplugin: MuseScore reader for KOReader
 
 A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves them for the e-reader screen. Built for single-instrument lead sheets with chord symbols (choro and similar), tested on a Kindle Scribe.
 
@@ -16,14 +16,14 @@ A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves the
 If you have [AppStore](https://github.com/omer-faruq/appstore.koplugin) or [Storefront](https://github.com/ultimatejimmy/storefront.koplugin) installed in KOReader (see their READMEs for setup):
 
 1. Open the store and go to its plugin list.
-2. Search for **mscz** or **MuseScore** and pick *kor-mscz* (MuseScore reader).
+2. Search for **mscz** or **MuseScore** and pick *musescore.koplugin* (MuseScore reader).
 3. Choose **Install**, then restart KOReader.
 
 Updates show up in the store when a new release is published here.
 
 ### From a release
 
-Download `mscz.koplugin.zip` from the [latest release](https://github.com/opinsky/kor-mscz/releases/latest), unzip it, and copy the `mscz.koplugin` folder into `koreader/plugins/` on the device. Put your scores anywhere on the device, then restart KOReader.
+Download `mscz.koplugin.zip` from the [latest release](https://github.com/opinsky/musescore.koplugin/releases/latest), unzip it, and copy the `mscz.koplugin` folder into `koreader/plugins/` on the device. Put your scores anywhere on the device, then restart KOReader.
 
 ### Over SSH (for development)
 
