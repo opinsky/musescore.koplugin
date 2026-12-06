@@ -130,6 +130,13 @@ end
 
 local CLEF_FOR_OCTAVE = { G = "G", F = "F" }
 
+--- Spelling of a stored TPC moved `delta` fifths. A moved note or chord gets no
+-- double sharps or flats; an unmoved one keeps the spelling written in the file.
+local function respell(tpc, delta)
+    if delta == 0 then return tpc end
+    return Pitch.simplify(tpc + delta)
+end
+
 --- Apply settings; fills display fields in the model. Returns a summary table.
 function M.apply(score, settings)
     settings = settings or {}
@@ -175,20 +182,18 @@ function M.apply(score, settings)
                                 if useFileSpelling then
                                     n.dTpc = n.tpc2
                                 else
-                                    n.dTpc = Pitch.normalize(n.tpc + noteF + wrap)
+                                    n.dTpc = respell(n.tpc, noteF + wrap)
                                 end
                             end
                             if ev.graces then
                                 for _, g in ipairs(ev.graces) do
                                     for _, n in ipairs(g.notes or {}) do
                                         n.dPitch = n.pitch + noteSemis
-                                        n.dTpc = useFileSpelling and n.tpc2 or Pitch.normalize(n.tpc + noteF + wrap)
+                                        n.dTpc = useFileSpelling and n.tpc2 or respell(n.tpc, noteF + wrap)
                                     end
                                 end
                             end
                         elseif ev.kind == "harmony" and ev.root then
-                            local concertRoot = ev.root - storeF
-                            local concertBass = ev.bass and (ev.bass - storeF)
                             local f
                             if settings.chords == "concert" then
                                 -- concert pitch, in the chosen key
@@ -196,8 +201,8 @@ function M.apply(score, settings)
                             else
                                 f = noteF + wrap
                             end
-                            ev.dRoot = Pitch.normalize(concertRoot + f)
-                            ev.dBass = concertBass and Pitch.normalize(concertBass + f)
+                            ev.dRoot = respell(ev.root, f - storeF)
+                            ev.dBass = ev.bass and respell(ev.bass, f - storeF)
                         elseif ev.kind == "clef" then
                             local auto = (settings.notes == "concert") and ev.concert or ev.transposing
                             ev.dClef = settings.clef or auto or "G"

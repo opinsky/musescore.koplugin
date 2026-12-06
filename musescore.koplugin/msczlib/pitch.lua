@@ -113,4 +113,14 @@ function M.normalize(tpc)
     return tpc
 end
 
+--- Respell a transposed TPC without double sharps or flats: below Fb (6) or above
+-- B# (26) it moves 12 fifths to the same pitch with one accidental or none
+-- (F## -> G, Bbb -> A).
+function M.simplify(tpc)
+    tpc = M.normalize(tpc)
+    if tpc < 6 then return tpc + 12 end
+    if tpc > 26 then return tpc - 12 end
+    return tpc
+end
+
 return M

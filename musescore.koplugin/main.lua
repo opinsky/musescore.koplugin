@@ -274,25 +274,6 @@ function Mscz:keyLabel(k)
     return Pitch.keyName(k)
 end
 
-local WRITTEN_SHIFT = { Bb = 2, Eb = 3 } -- written key = concert key + these fifths
-
---- The key the player reads for concert key k, or nil at concert pitch.
-function Mscz:readKey(k)
-    local Pitch = require("msczlib/pitch")
-    local s = self:settings()
-    local shift = WRITTEN_SHIFT[s.transposition or self.ui.document.meta.fileTransposition]
-    if not shift then return nil end
-    local w = Pitch.shiftKey(k, shift)
-    if self.ui.document.meta.keyMinor then return Pitch.keyName(w, true) end
-    return Pitch.keyName(w):match("^%S+")
-end
-
---- Key button text: concert key, and the key read on the instrument.
-function Mscz:keyButtonText(k)
-    local r = self:readKey(k)
-    return r and (self:keyLabel(k) .. "  \u{2192} " .. r) or self:keyLabel(k)
-end
-
 --- The concert key shown (fifths): the chosen one, or the score's own.
 function Mscz:currentKey()
     local k = self:settings().concertKey
@@ -315,13 +296,13 @@ function Mscz:showKeyPanel()
     local buttons, row = {}, nil
     for i, k in ipairs(KEYS) do
         if (i - 1) % 3 == 0 then row = {}; buttons[#buttons + 1] = row end
-        row[#row + 1] = { text = mark(cur == k, self:keyButtonText(k)), callback = set(k) }
+        row[#row + 1] = { text = mark(cur == k, self:keyLabel(k)), callback = set(k) }
     end
     buttons[#buttons + 1] = {
-        { text = mark(cur == original, T(_("Original key (%1)"), self:keyButtonText(original))), callback = set(original) },
+        { text = mark(cur == original, T(_("Original key (%1)"), self:keyLabel(original))), callback = set(original) },
     }
     dialog = ButtonDialog:new{
-        title = self:readKey(0) and _("Concert key  \u{2192}  key you read") or _("Concert key"),
+        title = _("Select the new concert key"),
         title_align = "center",
         buttons = buttons,
     }
@@ -339,9 +320,9 @@ function Mscz:keyMenuItems()
             callback = function() self:apply({ concertKey = (k ~= original) and k or false }) end,
         }
     end
-    items[1] = item(original, T(_("Original key (%1)"), self:keyButtonText(original)))
+    items[1] = item(original, T(_("Original key (%1)"), self:keyLabel(original)))
     items[1].separator = true
-    for _, k in ipairs(KEYS) do items[#items + 1] = item(k, self:keyButtonText(k)) end
+    for _, k in ipairs(KEYS) do items[#items + 1] = item(k, self:keyLabel(k)) end
     return items
 end
 

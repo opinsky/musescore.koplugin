@@ -62,7 +62,7 @@ The current choices are ticked. Other taps still turn pages and open the menus a
 | Switch to landscape / portrait | Rotates the screen; the score is laid out again (turning the Scribe also works when KOReader's accelerometer rotation is on) |
 | Layout | Fit on one page · Fit on two pages (split at a section where possible) · One section per page |
 | Transposition | Concert · B♭ · E♭ |
-| Key change | The concert key to play the piece in (D♭ … F♯, each shown with its relative minor), or the original key. Your instrument's transposition is added: Abelardo, in F concert (G for B♭), moved to C reads in C at concert pitch and in D for B♭. The piece moves by the shorter way (at most a tritone); use Staff → octave if it lands too low or high. Not saved by "Use these settings for new scores" |
+| Key change | The concert key to play the piece in (D♭ … F♯, each shown with its relative minor), or the original key. Your instrument's transposition is added: Abelardo, in F concert (G for B♭), moved to C reads in C at concert pitch and in D for B♭. The piece moves by the shorter way (at most a tritone); use Staff → octave if it lands too low or high. Transposed notes and chords are spelled without double sharps or flats (F𝄪 → G). Not saved by "Use these settings for new scores" |
 | Keep chords in concert pitch | Notes for your instrument, chord symbols at concert pitch for guitar/cavaquinho/piano |
 | Staff | Automatic · Treble · Treble 8vb · Bass · Alto (viola) · Tenor · Soprano, plus octave up/down |
 | Use these settings for new scores | Saves the current choices as defaults |
