@@ -42,18 +42,19 @@ The plugin goes to `/mnt/us/koreader/plugins/musescore.koplugin` (mirrored), sco
 
 KOReader shows the title and composer written in the score (title frame, or the score properties), not the file name: in book info, history, the reader's title bar, and the file browser in a cover/detailed display mode. When the file name is the title plus extra words, those words are added so variants stay apart: `Flor do Abacate contra.mscz` → "Flor do Abacate (contra)". Composer text is split into authors at line breaks, "e", "&" and commas; lines in parentheses or with a colon (arrangement credits such as "(versão: Jacob)") are not authors and are left out, as they are from the page header.
 
-## Quick panel on the page
+## Settings panel at the bottom
 
-**Long-press anywhere on the score**, or tap the transposition label ("B♭ instruments - Concert key: …") at the top left, to open a panel over the page with:
+As in KOReader's PDF reader, **tap the bottom of the screen** (or swipe up from it, following KOReader's *Activate menu* setting) to open a panel with tabs along the bottom and rows of choices above them. A long press anywhere on the score, or a tap on the transposition label at the top left, opens it too.
 
-- Concert · B♭ · E♭ · Key… (key change)
-- Chords transposed · Chords in concert
-- 1 page · 2 pages · Sections
-- Staff… (clef and octave)
-- Landscape/Portrait
-- When the score spans more than one page, a button per section (A, B, C…) to jump there
+| Tab | Rows |
+|---|---|
+| Rotation | Orientation: Portrait · Landscape |
+| Layout | Pages: 1 page · 2 pages · 1 section / page; Go to section (A, B, C…) when the sections are on more than one page |
+| Transposition (♭ ♯) | Instrument: Concert (C) · B♭ · E♭; Concert key (the original one marked •); Chord symbols: Transposed · In concert |
+| Staff (clef) | Clef: Auto · Treble · Treble 8vb · Bass · Alto · Tenor · Soprano; Octave: 8vb · As written · 8va |
+| Settings | Use these settings for new scores; Prepare all views · Clear cache; About this score |
 
-The current choices are ticked. Other taps still turn pages and open the menus as usual.
+The current choices are highlighted. A change lays the score out again and the panel comes back on the same tab; tap the page above it to close it. Hold a choice (pages, instrument, chords, clef, octave) to make it the default for new scores. The tab icons are drawn from Leland by `tools/gen_icons.py`.
 
 ## Options (top menu → Typeset tab → **Score**)
 

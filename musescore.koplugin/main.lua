@@ -13,21 +13,13 @@ local T = require("ffi/util").template
 local plugin_dir = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
 
 local MsczDocument = require("msczdocument")
-local Pitch = require("msczlib/pitch")
+local ScorePanel = require("scorepanel")
 require("msczlib/bbcanvas").setFontDir(plugin_dir .. "/fonts")
 
 -- Register the document provider once, when the plugin is loaded.
 if not DocumentRegistry.known_providers[MsczDocument.provider] then
     MsczDocument:register(DocumentRegistry)
 end
-
--- Clefs with short names, for the quick panel
-local CLEFS_SHORT = {
-    { "auto", _("Automatic") }, { "G", _("Treble") },
-    { "G8vb", _("Treble 8vb") }, { "F", _("Bass") },
-    { "C3", _("Alto") }, { "C4", _("Tenor") },
-    { "C1", _("Soprano") },
-}
 
 local Mscz = WidgetContainer:extend{
     name = "mscz",
@@ -50,21 +42,34 @@ function Mscz:init()
     end
 end
 
--- Touch zones on the score page: a long press anywhere, or a tap on the
--- transposition label at the top left, opens the quick settings panel. Registered
--- once the reader is ready, so the zones they take over (text selection, menu
--- taps) exist.
+-- Touch zones on the score page. As in the PDF reader, a tap at the bottom of the
+-- screen (or a swipe up from there, per KOReader's "activate menu" setting) opens
+-- the settings panel; a long press anywhere, or a tap on the transposition label
+-- at the top left, opens it too. Registered once the reader is ready, so the
+-- zones they take over (page turns, text selection, menu taps) exist. KOReader's
+-- own bottom panel is not loaded for scores, so its zone names are free.
 function Mscz:onReaderReady()
     if not self.showing_score then return end
-    local menu_taps = { "readermenu_tap", "readermenu_ext_tap", "readerconfigmenu_tap",
-                        "readerconfigmenu_ext_tap", "tap_forward", "tap_backward" }
-    self.ui:registerTouchZones({
+    local Device = require("device")
+    local activation = G_reader_settings:readSetting("activate_menu") or "swipe_tap"
+    local function show() return self:showPanel() end
+    local function tapShow()
+        if activation ~= "swipe" then return show() end
+    end
+    local function swipeShow(ges)
+        if activation ~= "tap" and ges.direction == "north" then
+            show()
+            self.ui:handleEvent(require("ui/event"):new("HandledAsSwipe"))
+            return true
+        end
+    end
+    local zones = {
         {
             id = "mscz_header_tap",
             ges = "tap",
             screen_zone = { ratio_x = 0, ratio_y = 0, ratio_w = 0.3, ratio_h = 0.045 },
-            overrides = menu_taps,
-            handler = function() return self:showQuickPanel() end,
+            overrides = { "readermenu_tap", "readermenu_ext_tap", "tap_forward", "tap_backward" },
+            handler = show,
         },
         {
             id = "mscz_hold",
@@ -73,7 +78,7 @@ function Mscz:onReaderReady()
             overrides = { "readerhighlight_hold" },
             handler = function()
                 self.hold_opened = true
-                return self:showQuickPanel()
+                return show()
             end,
         },
         {
@@ -87,90 +92,102 @@ function Mscz:onReaderReady()
                 return mine
             end,
         },
+    }
+    if Device:isTouchDevice() then
+        local main = G_defaults:readSetting("DTAP_ZONE_CONFIG")
+        local ext = G_defaults:readSetting("DTAP_ZONE_CONFIG_EXT")
+        local function zone(z) return { ratio_x = z.x, ratio_y = z.y, ratio_w = z.w, ratio_h = z.h } end
+        for _, z in ipairs({
+            { "readerconfigmenu_tap", "tap", main, { "tap_forward", "tap_backward" }, tapShow },
+            { "readerconfigmenu_ext_tap", "tap", ext, { "readerconfigmenu_tap" }, tapShow },
+            { "readerconfigmenu_swipe", "swipe", main, { "rolling_swipe", "paging_swipe" }, swipeShow },
+            { "readerconfigmenu_ext_swipe", "swipe", ext, { "readerconfigmenu_swipe" }, swipeShow },
+            { "readerconfigmenu_pan", "pan", main, { "rolling_pan", "paging_pan" }, swipeShow },
+            { "readerconfigmenu_ext_pan", "pan", ext, { "readerconfigmenu_pan" }, swipeShow },
+        }) do
+            zones[#zones + 1] = { id = z[1], ges = z[2], screen_zone = zone(z[3]), overrides = z[4], handler = z[5] }
+        end
+    end
+    self.ui:registerTouchZones(zones)
+    -- Opened again after a change that reloaded the score
+    ScorePanel.reopen(self)
+end
+
+--- The bottom settings panel (tabs: rotation, layout, transposition, staff, settings).
+function Mscz:showPanel()
+    if not self:isScore() then return false end
+    return ScorePanel.show(self)
+end
+
+function Mscz:onCloseDocument()
+    ScorePanel.close(self)
+end
+
+--- Apply a change made in the panel: the panel is opened again after the reload.
+function Mscz:panelApply(changes)
+    local s = self:settings()
+    local same = true
+    for k, v in pairs(changes) do
+        local cur = s[k]
+        if k == "transposition" and cur == nil then cur = self.ui.document.meta.fileTransposition end
+        if k == "concertKey" and cur == nil then cur = false end
+        if cur ~= v then same = false end
+    end
+    if same then return end
+    ScorePanel.closeForReload(self)
+    self:apply(changes)
+end
+
+--- The section shown: the one picked last if it is on this page, else the last
+-- section starting on or before this page.
+function Mscz:currentSection()
+    local toc = self.ui.document.result.toc or {}
+    local page = self.ui:getCurrentPage()
+    local picked = self.panel_section and toc[self.panel_section]
+    if picked and picked.page == page then return self.panel_section end
+    local cur = 1
+    for i, t in ipairs(toc) do
+        if t.page <= page then cur = i end
+    end
+    return cur
+end
+
+--- Hold on a choice in the panel: make it the default for new scores.
+function Mscz:confirmDefault(name, name_text, value, label)
+    local key = ({ chords = "chordsConcert" })[name] or name
+    if name == "chords" then value = (value == "concert") end
+    UIManager:show(require("ui/widget/confirmbox"):new{
+        text = T(_("Use %1: %2 for new scores?"), name_text or name, label or tostring(value)),
+        ok_text = _("Set as default"),
+        ok_callback = function()
+            local d = G_reader_settings:readSetting("mscz_defaults") or {}
+            d[key] = value
+            G_reader_settings:saveSetting("mscz_defaults", d)
+        end,
     })
 end
 
-local function mark(on, text) return on and ("\u{2713} " .. text) or text end
-
---- Quick settings panel: transposition, chords, layout, staff, rotation and the
--- sections of the score, as buttons over the page.
-function Mscz:showQuickPanel()
-    if not self:isScore() then return false end
-    local ButtonDialog = require("ui/widget/buttondialog")
-    local Event = require("ui/event")
-    local doc = self.ui.document
-    local s = self:settings()
-    local tr = s.transposition or doc.meta.fileTransposition
-    local dialog
-    local function act(fn) return function() UIManager:close(dialog); fn() end end
-    local function set(changes) return act(function() self:apply(changes) end) end
-
-    local buttons = {
-        {
-            { text = mark(tr == "concert", _("Concert")), callback = set({ transposition = "concert" }) },
-            { text = mark(tr == "Bb", "B\u{266D}"), callback = set({ transposition = "Bb" }) },
-            { text = mark(tr == "Eb", "E\u{266D}"), callback = set({ transposition = "Eb" }) },
-            { text = mark(s.concertKey and s.concertKey ~= doc.meta.concertKey, _("Key…")),
-              callback = act(function() self:showKeyPanel() end) },
-        },
-        {
-            { text = mark(not s.chordsConcert, _("Chords transposed")), callback = set({ chordsConcert = false }) },
-            { text = mark(s.chordsConcert, _("Chords in concert")), callback = set({ chordsConcert = true }) },
-        },
-        {
-            { text = mark(s.mode == "fit1", _("1 page")), callback = set({ mode = "fit1" }) },
-            { text = mark(s.mode == "fit2", _("2 pages")), callback = set({ mode = "fit2" }) },
-            { text = mark(s.mode == "sections", _("Sections")), callback = set({ mode = "sections" }) },
-        },
-        {
-            { text = _("Staff…"), callback = act(function() self:showStaffPanel() end) },
-            { text = doc.page_w > doc.page_h and _("Portrait") or _("Landscape"),
-              callback = act(function()
-                  UIManager:nextTick(function() self.ui:handleEvent(Event:new("SwapRotation")) end)
-              end) },
-        },
-    }
-    -- Section jumps, when the sections are on more than one page
-    local toc = doc.result.toc or {}
-    local pages = {}
-    for _, t in ipairs(toc) do pages[t.page] = true end
-    if next(pages) and next(pages, next(pages)) then
-        local row
-        for i, t in ipairs(toc) do
-            if (i - 1) % 6 == 0 then row = {}; buttons[#buttons + 1] = row end
-            row[#row + 1] = {
-                text = t.title,
-                callback = act(function() self.ui:handleEvent(Event:new("GotoPage", t.page)) end),
-            }
-        end
-    end
-    dialog = ButtonDialog:new{
-        title = doc.meta.title,
-        title_align = "center",
-        buttons = buttons,
-    }
-    UIManager:show(dialog)
-    return true
+function Mscz:saveDefaults()
+    local s = {}
+    for k, v in pairs(self:settings()) do s[k] = v end
+    s.concertKey = nil -- a key change is for this score only
+    G_reader_settings:saveSetting("mscz_defaults", s)
+    UIManager:show(require("ui/widget/notification"):new{ text = _("Saved as default for new scores.") })
 end
 
-function Mscz:showStaffPanel()
-    local ButtonDialog = require("ui/widget/buttondialog")
-    local s = self:settings()
-    local dialog
-    local function set(changes) return function() UIManager:close(dialog); self:apply(changes) end end
-    local buttons, row = {}, nil
-    for i, c in ipairs(CLEFS_SHORT) do
-        if (i - 1) % 2 == 0 then row = {}; buttons[#buttons + 1] = row end
-        row[#row + 1] = { text = mark((s.clef or "auto") == c[1], c[2]), callback = set({ clef = c[1] }) }
-    end
-    local o = s.octave or 0
-    buttons[#buttons + 1] = {
-        { text = mark(o == -1, _("8va lower")), callback = set({ octave = -1 }) },
-        { text = mark(o == 0, _("As written")), callback = set({ octave = 0 }) },
-        { text = mark(o == 1, _("8va higher")), callback = set({ octave = 1 }) },
-    }
-    dialog = ButtonDialog:new{ title = _("Staff"), title_align = "center", buttons = buttons }
-    UIManager:show(dialog)
+function Mscz:clearCache()
+    MsczDocument.clearCache()
+    UIManager:show(require("ui/widget/notification"):new{ text = _("Cached layouts cleared.") })
+end
+
+function Mscz:showAbout()
+    local m = self.ui.document.meta
+    local InfoMessage = require("ui/widget/infomessage")
+    UIManager:show(InfoMessage:new{
+        text = T(_("%1\n%2\n\nInstrument: %3\nForm: %4\nSaved with MuseScore %5"),
+            m.title or "", m.composer or "", m.instrument or "?",
+            table.concat(m.form or {}, " "), m.version or "?"),
+    })
 end
 
 function Mscz:isScore()
@@ -217,6 +234,7 @@ function Mscz:onSetDimensions(dimen)
     if w ~= doc.page_w or h ~= doc.page_h then
         if self.reload_scheduled then return end
         self.reload_scheduled = true
+        ScorePanel.closeForReload(self)
         MsczDocument.pending_settings[doc.file] = doc.settings
         UIManager:scheduleIn(0.3, function()
             self.reload_scheduled = false
@@ -279,34 +297,6 @@ function Mscz:currentKey()
     local k = self:settings().concertKey
     if k == nil or k == false then return self.ui.document.meta.concertKey or 0 end
     return k
-end
-
---- Key change panel: pick the concert key; the instrument transposition still applies.
-function Mscz:showKeyPanel()
-    local ButtonDialog = require("ui/widget/buttondialog")
-    local original = self.ui.document.meta.concertKey or 0
-    local cur = self:currentKey()
-    local dialog
-    local function set(k)
-        return function()
-            UIManager:close(dialog)
-            self:apply({ concertKey = (k ~= original) and k or false })
-        end
-    end
-    local buttons, row = {}, nil
-    for i, k in ipairs(KEYS) do
-        if (i - 1) % 3 == 0 then row = {}; buttons[#buttons + 1] = row end
-        row[#row + 1] = { text = mark(cur == k, self:keyLabel(k)), callback = set(k) }
-    end
-    buttons[#buttons + 1] = {
-        { text = mark(cur == original, T(_("Original key (%1)"), self:keyLabel(original))), callback = set(original) },
-    }
-    dialog = ButtonDialog:new{
-        title = _("Select the new concert key"),
-        title_align = "center",
-        buttons = buttons,
-    }
-    UIManager:show(dialog)
 end
 
 function Mscz:keyMenuItems()
@@ -393,13 +383,7 @@ function Mscz:addToMainMenu(menu_items)
             {
                 text = _("Use these settings for new scores"),
                 keep_menu_open = true,
-                callback = function()
-                    local s = {}
-                    for k, v in pairs(self:settings()) do s[k] = v end
-                    s.concertKey = nil -- a key change is for this score only
-                    G_reader_settings:saveSetting("mscz_defaults", s)
-                    UIManager:show(require("ui/widget/notification"):new{ text = _("Saved as default for new scores.") })
-                end,
+                callback = function() self:saveDefaults() end,
             },
             {
                 text = _("Prepare all views"),
@@ -410,28 +394,19 @@ function Mscz:addToMainMenu(menu_items)
             {
                 text = _("Clear cached layouts"),
                 keep_menu_open = true,
-                callback = function()
-                    MsczDocument.clearCache()
-                    UIManager:show(require("ui/widget/notification"):new{ text = _("Cached layouts cleared.") })
-                end,
+                callback = function() self:clearCache() end,
                 separator = true,
             },
             {
                 text = _("About this score"),
                 keep_menu_open = true,
-                callback = function()
-                    local m = self.ui.document.meta
-                    local InfoMessage = require("ui/widget/infomessage")
-                    UIManager:show(InfoMessage:new{
-                        text = T(_("%1\n%2\n\nInstrument: %3\nForm: %4\nSaved with MuseScore %5"),
-                            m.title or "", m.composer or "", m.instrument or "?",
-                            table.concat(m.form or {}, " "), m.version or "?"),
-                    })
-                end,
+                callback = function() self:showAbout() end,
             },
         },
     }
 end
+
+ScorePanel.addHandlers(Mscz)
 
 logger.dbg("mscz: plugin loaded from", plugin_dir)
 
