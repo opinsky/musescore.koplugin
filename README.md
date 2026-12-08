@@ -1,6 +1,38 @@
-# musescore.koplugin: MuseScore reader for KOReader
+<p align="center">
+  <img src="docs/logo.svg" alt="musescore.koplugin logo: an e-reader showing a lead sheet" width="160">
+</p>
+
+<h1 align="center">musescore.koplugin</h1>
+
+<p align="center"><b>MuseScore reader for <a href="https://github.com/koreader/koreader">KOReader</a></b></p>
+
+<p align="center">
+  <a href="https://github.com/opinsky/musescore.koplugin/releases/latest"><img src="https://img.shields.io/github/v/release/opinsky/musescore.koplugin?label=release&color=b5523b" alt="Latest release"></a>
+  <a href="https://github.com/opinsky/musescore.koplugin/releases"><img src="https://img.shields.io/github/downloads/opinsky/musescore.koplugin/total?color=2b2d31" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/KOReader-plugin-2b2d31" alt="KOReader plugin">
+  <img src="https://img.shields.io/badge/tested%20on-Kindle%20Scribe-555" alt="Tested on Kindle Scribe">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#settings-panel-at-the-bottom">Settings</a> ·
+  <a href="#desktop-tools-need-luajit-previews-need-python-with-pillow">Desktop tools</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/opinsky/musescore.koplugin/issues">Report a problem</a>
+</p>
 
 A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves them for the e-reader screen. Built for single-instrument lead sheets with chord symbols (choro and similar), tested on a Kindle Scribe.
+
+## Features
+
+- **Opens `.mscz` / `.mscx` directly**: no PDF export; the score is laid out for your screen and orientation.
+- **Fits the page**: the whole piece on one page, on two pages, or one section per page, with lines balanced and spread to fill the screen.
+- **Transposition for your instrument**: concert, B♭ or E♭, plus a change of concert key, spelled without double sharps or flats.
+- **Chord symbols in concert pitch** if you like, for playing with guitar, cavaquinho or piano.
+- **Clef and octave changes**: treble, treble 8vb, bass, alto, tenor, soprano.
+- **Navigation by section**: rehearsal marks (A, B, C…) are the table of contents; repeats, voltas, D.S./D.C. and codas are drawn, and the form (`A A B B A C C A`) is worked out.
+- **Fast**: each layout is cached, so reopening a score or switching back to a view is instant.
 
 <p align="center">
   <img src="docs/escorregando-portrait.png" width="45%" alt="Escorregando (Ernesto Nazareth) for B♭ clarinet, fitted on one portrait page">
@@ -90,6 +122,8 @@ luajit tools/raster_test.lua score.mscz /tmp/p.pgm      # device renderer with a
 luajit tools/render.lua score.mscz /tmp/p.json cache=/tmp/msczcache   # through the layout cache
 ```
 
+The tab icons and the logo are generated from the bundled fonts: `python3 tools/gen_icons.py`, `python3 tools/gen_logo.py` (need `fonttools`).
+
 `render.lua` options: `width`, `height` (pixels, default Kindle Scribe 1860×2480), `mode`, `transposition`, `semitones`, `chordsConcert`, `clef`, `octave`.
 
 ## Layout of the code
@@ -114,6 +148,10 @@ luajit tools/render.lua score.mscz /tmp/p.json cache=/tmp/msczcache   # through 
 ## Fonts
 
 Leland (music) and Edwin (text) by MuseScore BVBA, SIL Open Font License 1.1; licence texts are in `musescore.koplugin/fonts/`.
+
+## Contributing
+
+Bug reports and ideas are welcome in the [issues](https://github.com/opinsky/musescore.koplugin/issues): say which device and versions you use, and attach the score (zipped) if you can share it. Pull requests are welcome too; the desktop tools above let you check a layout without a device. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## License
 

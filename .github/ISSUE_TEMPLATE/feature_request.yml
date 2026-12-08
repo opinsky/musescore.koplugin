@@ -1,0 +1,16 @@
+name: Feature request
+description: Something the plugin should engrave, or a setting it should have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you'd like
+      description: What should happen, and what you play or read that needs it.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A score (zipped .mscz) or a picture of how it looks in MuseScore, if it helps.

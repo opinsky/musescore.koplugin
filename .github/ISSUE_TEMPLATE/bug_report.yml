@@ -1,0 +1,42 @@
+name: Bug report
+description: A score that opens wrong, a crash, or a setting that doesn't work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead. A photo or screenshot of the page helps a lot.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Kindle Scribe, Kobo Libra 2, ...
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Plugin and KOReader versions
+      description: The plugin version is in KOReader under Tools → More tools → Plugin management; KOReader's own under Help → Version.
+      placeholder: plugin 1.1.0, KOReader v2025.10
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings in use
+      description: Orientation, layout, transposition, concert key, chords, clef, octave.
+  - type: textarea
+    id: score
+    attributes:
+      label: The score
+      description: If you can share it, attach the .mscz file (zip it first; GitHub doesn't accept .mscz attachments). Public-domain or your own scores only, please.
+  - type: textarea
+    id: log
+    attributes:
+      label: crash.log
+      description: For a crash, the last lines of koreader/crash.log on the device.
+      render: text
