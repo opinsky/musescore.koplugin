@@ -5,7 +5,7 @@ Entry point shared by the KOReader document and the desktop tools.
   local result = Engine.render(doc, {
       width = px, height = px, mode = "fit1"|"fit2"|"sections",
       transposition = "concert"|"Bb"|"Eb", concertKey = fifths (-6..6) or nil (original),
-      chordsConcert = bool, clef = "auto"|"G"|"G8vb"|"F"|"C3"|"C4", octave = N,
+      chordsConcert = bool, clef = "auto"|"G"|"F"|"C1"|"C3"|"C4", octave = N,
   })
   result.pages[i].ops  -- drawing operations in pixels
   result.toc           -- { { title = "A", page = 1 }, ... }

@@ -40,9 +40,11 @@ local function pluginIcon(name, fallback)
 end
 
 local CLEFS = {
-    { "auto", _("Auto") }, { "G", _("Treble") }, { "G8vb", _("Treble 8vb") }, { "F", _("Bass") },
+    { "auto", _("Auto") }, { "G", _("Treble") }, { "F", _("Bass") },
     { "C3", _("Alto") }, { "C4", _("Tenor") }, { "C1", _("Soprano") },
 }
+-- Keep this list a multiple of its row_count (2): KOReader centres a short last row
+-- but maps taps as if it were left-aligned, so its buttons pick the wrong clef.
 
 local KEYS = { -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6 }
 
@@ -146,8 +148,8 @@ function ScorePanel.options(mscz)
         options = {
             choice("clef", _("Clef"), clef_labels, clef_values,
                 function() return s.clef or "auto" end, { row_count = 2 }),
-            choice("octave", _("Octave"), { _("8vb (lower)"), _("As written"), _("8va (higher)") },
-                { -1, 0, 1 }, function() return s.octave or 0 end),
+            choice("octave", _("Octave"), { "\u{2212}2", "\u{2212}1", "0", "+1", "+2" },
+                { -2, -1, 0, 1, 2 }, function() return s.octave or 0 end),
         },
     }
 

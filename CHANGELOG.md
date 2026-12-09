@@ -2,6 +2,11 @@
 
 All notable changes to musescore.koplugin. Versions follow [semantic versioning](https://semver.org/); downloads are on the [releases page](https://github.com/opinsky/musescore.koplugin/releases).
 
+## [1.1.1] - 2026-12-09
+
+- **Clef and octave are separate choices.** The clef row lists clefs only (Auto, Treble, Bass, Alto, Tenor, Soprano), and the octave row moves the notes from two octaves down to two up (−2 … +2). Scores set to Treble 8vb open as Treble, octave +1, which looks the same.
+- **Fixed: clef buttons on the second row picked the wrong clef** (tapping Tenor chose Soprano, Soprano did nothing).
+
 ## [1.1.0] - 2026-12-07
 
 - **Settings panel at the bottom, as in the PDF reader.** Tap the bottom of the screen (or swipe up from it) to open a panel with tabs: Rotation, Layout (pages, go to section), Transposition (instrument, concert key, chord symbols), Staff (clef, octave) and Settings (defaults, layout cache, about). The current choices are highlighted, and after a change the panel comes back on the same tab. A long press on the score, or a tap on the transposition label, still opens it.
@@ -24,6 +29,7 @@ All notable changes to musescore.koplugin. Versions follow [semantic versioning]
 
 - First release: opens `.mscz` and `.mscx` scores in KOReader, fitted to one page, two pages or one section per page, with transposition (concert, B♭, E♭), key change, chord symbols in concert pitch, clef and octave changes, section navigation and a layout cache.
 
+[1.1.1]: https://github.com/opinsky/musescore.koplugin/releases/tag/v1.1.1
 [1.1.0]: https://github.com/opinsky/musescore.koplugin/releases/tag/v1.1.0
 [1.0.3]: https://github.com/opinsky/musescore.koplugin/releases/tag/v1.0.3
 [1.0.2]: https://github.com/opinsky/musescore.koplugin/releases/tag/v1.0.2

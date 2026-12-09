@@ -30,7 +30,7 @@ A KOReader plugin that opens MuseScore files (`.mscz`, `.mscx`) and engraves the
 - **Fits the page**: the whole piece on one page, on two pages, or one section per page, with lines balanced and spread to fill the screen.
 - **Transposition for your instrument**: concert, B♭ or E♭, plus a change of concert key, spelled without double sharps or flats.
 - **Chord symbols in concert pitch** if you like, for playing with guitar, cavaquinho or piano.
-- **Clef and octave changes**: treble, treble 8vb, bass, alto, tenor, soprano.
+- **Clef and octave changes**: treble, bass, alto, tenor, soprano; notes moved up to two octaves either way.
 - **Navigation by section**: rehearsal marks (A, B, C…) are the table of contents; repeats, voltas, D.S./D.C. and codas are drawn, and the form (`A A B B A C C A`) is worked out.
 - **Fast**: each layout is cached, so reopening a score or switching back to a view is instant.
 
@@ -83,7 +83,7 @@ As in KOReader's PDF reader, **tap the bottom of the screen** (or swipe up from 
 | Rotation | Orientation: Portrait · Landscape |
 | Layout | Pages: 1 page · 2 pages · 1 section / page; Go to section (A, B, C…) when the sections are on more than one page |
 | Transposition (♭ ♯) | Instrument: Concert (C) · B♭ · E♭; Concert key (the original one marked •); Chord symbols: Transposed · In concert |
-| Staff (clef) | Clef: Auto · Treble · Treble 8vb · Bass · Alto · Tenor · Soprano; Octave: 8vb · As written · 8va |
+| Staff (clef) | Clef: Auto · Treble · Bass · Alto · Tenor · Soprano; Octave: −2 · −1 · 0 · +1 · +2 |
 | Settings | Use these settings for new scores; Prepare all views · Clear cache; About this score |
 
 The current choices are highlighted. A change lays the score out again and the panel comes back on the same tab; tap the page above it to close it. Hold a choice (pages, instrument, chords, clef, octave) to make it the default for new scores. The tab icons are drawn from Leland by `tools/gen_icons.py`.
@@ -97,7 +97,7 @@ The current choices are highlighted. A change lays the score out again and the p
 | Transposition | Concert · B♭ · E♭ |
 | Key change | The concert key to play the piece in (D♭ … F♯, each shown with its relative minor), or the original key. Your instrument's transposition is added: Abelardo, in F concert (G for B♭), moved to C reads in C at concert pitch and in D for B♭. The piece moves by the shorter way (at most a tritone); use Staff → octave if it lands too low or high. Transposed notes and chords are spelled without double sharps or flats (F𝄪 → G). Not saved by "Use these settings for new scores" |
 | Keep chords in concert pitch | Notes for your instrument, chord symbols at concert pitch for guitar/cavaquinho/piano |
-| Staff | Automatic · Treble · Treble 8vb · Bass · Alto (viola) · Tenor · Soprano, plus octave up/down |
+| Staff | Automatic · Treble · Bass · Alto (viola) · Tenor · Soprano, plus an octave shift from −2 to +2 |
 | Use these settings for new scores | Saves the current choices as defaults |
 | Prepare all views | Lays out this score in advance for both orientations, all three layout modes, concert/B♭/E♭ and both chord options (30 views) |
 | Clear cached layouts | Deletes every cached layout |

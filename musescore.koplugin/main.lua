@@ -259,7 +259,6 @@ end
 local CLEFS = {
     { "auto", _("Automatic (as in the file)") },
     { "G", _("Treble") },
-    { "G8vb", _("Treble, octave lower (8vb)") },
     { "F", _("Bass") },
     { "C3", _("Alto (viola)") },
     { "C4", _("Tenor") },
@@ -321,9 +320,11 @@ function Mscz:addToMainMenu(menu_items)
     local clefItems = {}
     for _, c in ipairs(CLEFS) do clefItems[#clefItems + 1] = radio(self, "clef", c[1], c[2]) end
     clefItems[#clefItems].separator = true
-    clefItems[#clefItems + 1] = radio(self, "octave", 1, _("Octave higher"))
-    clefItems[#clefItems + 1] = radio(self, "octave", 0, _("No octave change"))
-    clefItems[#clefItems + 1] = radio(self, "octave", -1, _("Octave lower"))
+    for o = 2, -2, -1 do
+        local text = o == 0 and _("No octave change")
+            or T(o > 0 and _("Octave %1") or _("Octave \u{2212}%1"), o > 0 and "+" .. o or -o)
+        clefItems[#clefItems + 1] = radio(self, "octave", o, text)
+    end
 
     menu_items.mscz = {
         text = _("Score"),

@@ -15,7 +15,7 @@ Settings:
   shiftFifths = the same interval on the line of fifths (e.g. from M.keyShift);
             when absent it is derived from shift with the usual spelling
   octave  = extra octaves for the notes, default 0
-  clef    = nil (automatic) | "G" | "G8vb" | "F" | "C3" | "C4"
+  clef    = nil (automatic) | "G" | "F" | "C1" | "C3" | "C4"
 ]]
 
 local Pitch = require("msczlib/pitch")

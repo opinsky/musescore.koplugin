@@ -91,6 +91,10 @@ function MsczDocument:loadSettings()
     -- Free transposition was removed: such scores open at concert pitch
     if s.transposition == "free" then s.transposition = "concert" end
     s.semitones = nil
+    -- The 8vb clefs were removed from the choices: the plain clef an octave up
+    -- draws the same notes (the file's own 8vb clef still shows under Auto)
+    local plain = { G8vb = "G", F8vb = "F" }
+    if plain[s.clef] then s.clef, s.octave = plain[s.clef], (s.octave or 0) + 1 end
     MsczDocument.pending_settings[self.file] = nil
     return s
 end
